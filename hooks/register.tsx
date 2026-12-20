@@ -196,9 +196,10 @@ const HELP = [
   '  Auto-change: swap it by itself on a timer, on or off',
   '  Auto-change every: how often, from 1 minute to 1 hour',
   '  Clawd beside the prompt: the one next to the prompt, on or off',
+  '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.2'
+const VERSION = '0.2.3'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -210,12 +211,27 @@ const isNewer = (latest: string, current: string) => {
   return false
 }
 
-async function checkForUpdate($: EngineInterface) {
+async function checkForUpdate($: EngineInterface, autoUpdate: boolean) {
   try {
     const res = await $.http.fetch(LATEST_URL, { timeoutMs: 8000 })
     if (!res.ok) return
     const latest = JSON.parse(res.text).version
     if (typeof latest !== 'string' || !isNewer(latest, VERSION)) return
+    if (autoUpdate) {
+      const market = await $.process.run(['claude', 'plugin', 'marketplace', 'update', 'will-mods'], {
+        timeoutMs: 120000,
+      })
+      const plugin =
+        market.exitCode === 0
+          ? await $.process.run(['claude', 'plugin', 'update', 'clawd-friends@will-mods'], { timeoutMs: 120000 })
+          : market
+      if (plugin.exitCode === 0) {
+        $.ui.toast(`Clawd friends updated to v${latest}. Restart Claude Code to see the new Clawds!`, {
+          timeoutMs: 15000,
+        })
+        return
+      }
+    }
     $.ui.toast(
       `New Clawds are out (v${latest})! Update with: claude plugin marketplace update will-mods && claude plugin update clawd-friends@will-mods`,
       { timeoutMs: 15000 },
@@ -281,7 +297,7 @@ export const register: Register = (on, options) => {
       const minutes = MINUTES[String(options.auto_change_every)] ?? 5
       autoChange = $.clock.every(minutes * 60_000, () => void swap($))
     }
-    void checkForUpdate($)
+    void checkForUpdate($, options.auto_update !== false)
     return next(e)
   })
 

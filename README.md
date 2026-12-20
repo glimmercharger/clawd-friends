@@ -153,10 +153,11 @@ Type `/config` in Claude Code and look for clawd-friends:
 - **Auto-change**: swap the Clawd for another one by itself. Off to start with.
 - **Auto-change every**: how often, from 1 minute to 1 hour (5 minutes to start with).
 - **Clawd beside the prompt**: turn the one next to the prompt on or off.
+- **Auto-update**: update clawd-friends by itself when a new version is out. On to start with.
 
 ## Getting updates
 
-From v0.1.15 on, the mod checks GitHub when a session starts and pops up a message when there's a new version. To update:
+From v0.2.3 on, the mod updates itself: when a session starts it checks GitHub, and if there's a new version it runs the two update commands below for you and pops up a message to restart Claude Code. Turn **Auto-update** off in `/config` if you'd rather do it yourself; it then just tells you a new version is out. (Versions from v0.1.15 to v0.2.2 only show the message.) To update by hand:
 
 ```sh
 claude plugin marketplace update will-mods

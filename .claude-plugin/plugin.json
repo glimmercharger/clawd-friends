@@ -1,6 +1,6 @@
 {
   "name": "clawd-friends",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Swaps the banner Clawd for a random cute one; click it to change",
   "types": "./types/index.d.ts",
   "userConfig": {
@@ -27,6 +27,12 @@
       "type": "boolean",
       "title": "Clawd beside the prompt",
       "description": "Also show the Clawd to the right of the prompt",
+      "default": true
+    },
+    "auto_update": {
+      "type": "boolean",
+      "title": "Auto-update",
+      "description": "When a new version is out, update clawd-friends by itself at the start of a session (you still restart to see it)",
       "default": true
     }
   }
