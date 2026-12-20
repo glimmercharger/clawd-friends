@@ -25,7 +25,7 @@ const B3 = '...OOOOOOOOOOOO...'
 const B4 = '....O.O....O.O....'
 
 const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
-  { name: 'Classic Clawd', art: [B0, B1, B2, B3, B4], plain: true },
+  { name: 'Classic Clawd', art: [B0, B1, 'OOOOOOOOOOOOOOOOOO', B3, B4] },
   {
     name: 'Santa Clawd',
     art: [
@@ -69,14 +69,22 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
     art: [B0, B1, '.PPPPPWWPPWWPPPPP.', '.PPPPPWWPPWWPPPPP.', 'BBBBBBBBBBBBBBBBBB', 'BBBBBBBBBBBBBBBBBB'],
   },
   { name: 'Party Clawd', art: ['........PP........', '......PPPPPP......', B0, B1, B2, B3, B4] },
-  { name: 'King Clawd', art: ['...YYYYYRRYYYYY...', '...YYYYYRRYYYYY...', B0, B1, B2, B3, B4] },
+  { name: 'King Clawd', art: ['...YYYYYjjYYYYY...', '...YYYYYjjYYYYY...', B0, B1, B2, B3, B4] },
   {
     name: 'Cosy Clawd',
     art: [B0, B1, '.ORRGGRRGGRRGGRRO.', '..RRGGRRGGRRGGRR..', B4],
   },
   {
-    name: 'Waving Clawd',
-    art: ['OO.OOOOOOOOOOOO...', 'OOOOO.OOOOOO.OO...', '...OOOOOOOOOOOOOO.', B3, B4],
+    name: 'Alien Clawd',
+    art: [
+      '.....G......G.....',
+      '.....G......G.....',
+      '...GGGGGGGGGGGG...',
+      '...GG.GGGGGG.GG...',
+      'GGGGGGGGGGGGGGGGGG',
+      '...GGGGGGGGGGGG...',
+      '....G.G....G.G....',
+    ],
   },
   { name: 'Wizard Clawd', art: ['........BB.....Y..', '.......BBBB.......', '......BBBBBB......', '....BBBBBBBBBB....', B0, B1, B2, B3, B4] },
 ]
@@ -93,6 +101,7 @@ type Cell = { ink: string; bits: number; special?: string }
 
 const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
   e: { glyph: '─', color: '#1A1A1A', bg: '#D97757' },
+  j: { glyph: '■', color: '#D7263D', bg: '#F2C14E' },
   z: { glyph: 'z', color: '#9AA5B1' },
   Z: { glyph: 'Z', color: '#9AA5B1' },
 }
