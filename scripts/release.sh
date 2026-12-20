@@ -5,9 +5,8 @@
 #   ./scripts/release.sh "What changed" minor    # bumps 0.1.4 -> 0.2.0
 #
 # It bumps the version in .claude-plugin/plugin.json (Claude Code only offers an
-# update when the version goes up), redraws the Clawd art in README.md from
-# hooks/register.tsx, checks the mod, commits, pushes to GitHub, and updates the
-# copy installed on this computer.
+# update when the version goes up), checks the mod, commits, pushes to GitHub,
+# and updates the copy installed on this computer.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,14 +34,6 @@ open(p, 'w').write(json.dumps(d, indent=2) + '\n')
 PY
 sed -i '' "s/^const VERSION = '.*'/const VERSION = '$new'/" hooks/register.tsx
 
-# Redraw the art between "### Classic Clawd" and "## Install" in the README.
-python3 scripts/readme-art.py hooks/register.tsx > .readme-art.tmp
-python3 - <<'PY'
-r = open('README.md').read(); art = open('.readme-art.tmp').read()
-a = r.index('### Classic Clawd'); b = r.index('## Install')
-open('README.md', 'w').write(r[:a] + art + r[b:])
-PY
-rm .readme-art.tmp
 
 claude plugin validate . | tail -1
 git add -A
