@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { ElementTable, EngineInterface, Register } from 'claude-code'
+import type { ElementTable, EngineInterface, Register, Timer } from 'claude-code'
 
 import type { ClawdAnim } from '../types'
 
@@ -198,7 +198,7 @@ const HELP = [
   '  Clawd beside the prompt: the one next to the prompt, on or off',
 ].join('\n')
 
-const VERSION = '0.2.0'
+const VERSION = '0.2.1'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -226,6 +226,7 @@ async function checkForUpdate($: EngineInterface) {
 }
 
 let isBusy = false
+let autoChange: Timer | undefined
 
 async function swap($: EngineInterface) {
   if (isBusy) return
@@ -274,9 +275,11 @@ export const register: Register = (on, options) => {
     const current = await read($, pick)
     await update($, pick, () => randomOther(current))
     await update($, anim, () => ({ shift: 0, poof: 0 }))
+    autoChange?.cancel()
+    autoChange = undefined
     if (options.auto_change) {
       const minutes = MINUTES[String(options.auto_change_every)] ?? 5
-      $.clock.every(minutes * 60_000, () => void swap($))
+      autoChange = $.clock.every(minutes * 60_000, () => void swap($))
     }
     void checkForUpdate($)
     return next(e)
