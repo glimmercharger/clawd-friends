@@ -33,6 +33,7 @@ p = '.claude-plugin/plugin.json'
 d = json.load(open(p)); d['version'] = sys.argv[1]
 open(p, 'w').write(json.dumps(d, indent=2) + '\n')
 PY
+sed -i '' "s/^const VERSION = '.*'/const VERSION = '$new'/" hooks/register.tsx
 
 # Redraw the art between "### Classic Clawd" and "## Install" in the README.
 python3 scripts/readme-art.py hooks/register.tsx > .readme-art.tmp

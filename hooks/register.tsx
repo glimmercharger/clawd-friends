@@ -181,6 +181,33 @@ const randomOther = (current: number) => {
   return n >= current ? n + 1 : n
 }
 
+const VERSION = '0.1.15'
+const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
+
+const isNewer = (latest: string, current: string) => {
+  const a = latest.split('.').map(Number)
+  const b = current.split('.').map(Number)
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0)
+  }
+  return false
+}
+
+async function checkForUpdate($: EngineInterface) {
+  try {
+    const res = await $.http.fetch(LATEST_URL, { timeoutMs: 8000 })
+    if (!res.ok) return
+    const latest = JSON.parse(res.text).version
+    if (typeof latest !== 'string' || !isNewer(latest, VERSION)) return
+    $.ui.toast(
+      `New Clawds are out (v${latest})! Update with: claude plugin marketplace update will-mods && claude plugin update clawd-friends@will-mods`,
+      { timeoutMs: 15000 },
+    )
+  } catch {
+    return
+  }
+}
+
 let isBusy = false
 
 async function swap($: EngineInterface) {
@@ -212,6 +239,7 @@ export const register: Register = on => {
     const current = await read($, pick)
     await update($, pick, () => randomOther(current))
     await update($, anim, () => ({ shift: 0, poof: 0 }))
+    void checkForUpdate($)
     return next(e)
   })
 

@@ -146,7 +146,7 @@ Then start a new Claude Code session (or type `/clear`). The banner printed befo
 
 ## Getting updates
 
-When a new version is out:
+From v0.1.15 on, the mod checks GitHub when a session starts and pops up a message when there's a new version. To update:
 
 ```sh
 claude plugin marketplace update will-mods
