@@ -1,0 +1,5 @@
+{
+  "name": "will-mods",
+  "owner": { "name": "glimmercharger" },
+  "plugins": [{ "name": "clawd-friends", "source": "./" }]
+}
