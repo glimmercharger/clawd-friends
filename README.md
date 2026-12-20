@@ -162,17 +162,6 @@ Type `/config` in Claude Code and look for clawd-friends:
 - **Keep both Clawds the same**: on to start with, so the banner Clawd and the prompt Clawd match and change together. Turn it off and each one shows its own Clawd and only changes when you click that one (`/clawd` and auto-change still change both).
 - **Auto-update**: update clawd-friends by itself when a new version is out. On to start with.
 
-## Getting updates
-
-From v0.2.3 on, the mod updates itself: when a session starts it checks GitHub, and if there's a new version it runs the two update commands below for you and pops up a message to restart Claude Code. Turn **Auto-update** off in `/config` if you'd rather do it yourself; it then just tells you a new version is out. (Versions from v0.1.15 to v0.2.2 only show the message.) To update by hand:
-
-```sh
-claude plugin marketplace update will-mods
-claude plugin update clawd-friends@will-mods
-```
-
-Then restart Claude Code. (Inside Claude Code, `/plugin` can do the same from its menu.)
-
 ## Turning it off
 
 ```sh
@@ -190,7 +179,7 @@ claude plugin uninstall clawd-friends@will-mods  # gone
    ```
 
    It bumps the version (Claude Code only offers an update when the version goes up), redraws the art in this README, checks the mod, commits, pushes, and updates the copy on your computer. Add `minor` or `major` after the message for a bigger version jump.
-3. Anyone else gets it with the two commands under "Getting updates".
+3. Everyone else gets it by itself the next time they start Claude Code (auto-update).
 
 ## Notes
 
