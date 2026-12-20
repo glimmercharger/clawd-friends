@@ -2,6 +2,10 @@
   "name": "clawd-friends",
   "version": "0.2.4",
   "description": "Swaps the banner Clawd for a random cute one; click it to change",
+  "author": {
+    "name": "glimmercharger",
+    "url": "https://github.com/glimmercharger"
+  },
   "types": "./types/index.d.ts",
   "userConfig": {
     "auto_change": {

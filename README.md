@@ -4,6 +4,10 @@ A Claude Code mod that swaps the Clawd in the welcome banner for a random cute o
 
 Each Clawd is drawn the same way as the built-in one: small block characters, about 9 columns wide, in colour.
 
+All the Clawds were drawn by me.
+
+Thanks to Freddie ([hippogriff101](https://github.com/hippogriff101)) for adding the Clawd beside the prompt, the auto-change settings and `/clawd help`.
+
 ![All the Clawds in colour](assets/clawds.png)
 
 ## The Clawds
