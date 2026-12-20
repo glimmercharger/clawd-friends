@@ -4,6 +4,8 @@ A Claude Code mod that swaps the Clawd in the welcome banner for a random cute o
 
 Each Clawd is drawn the same way as the built-in one: small block characters, about 9 columns wide, in colour.
 
+![All the Clawds in colour](assets/clawds.png)
+
 ## The Clawds
 
 Here they are as plain text (in the banner they're coloured: orange Clawd, red Santa hat, pink pool ring on blue water, gold crown and so on).
