@@ -23,7 +23,20 @@ const B4 = '....O.O....O.O....'
 
 const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
   { name: 'Classic Clawd', art: [B0, B1, B2, B3, B4], plain: true },
-  { name: 'Santa Clawd', art: ['......RRRRRRWW....', '......RRRRRRRR....', B0, B1, B2, B3, B4] },
+  {
+    name: 'Santa Clawd',
+    art: [
+      '........RRRRWW....',
+      '......RRRRRRRR....',
+      '...WWWWWWWWWWWW...',
+      '...WWWWWWWWWWWW...',
+      B1,
+      B0,
+      B2,
+      B3,
+      B4,
+    ],
+  },
   {
     name: 'Cool Clawd',
     art: [B0, B0, '..KKKKKKKKKKKKKK..', '...KKKK....KKKK...', B2, B3, B4],

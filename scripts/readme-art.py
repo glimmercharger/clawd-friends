@@ -3,7 +3,7 @@ s=open(sys.argv[1]).read()
 consts=dict(re.findall(r"const (B\d) = '([^']+)'",s))
 fr=s[s.index('const FRIENDS'):s.index('const POOF')]
 Q=' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'
-for m in re.finditer(r"name: '([^']+)',\s*art: \[(.*?)\],?\s*\}",fr,re.S):
+for m in re.finditer(r"name: '([^']+)',\s*art: \[(.*?)\](?:,\s*plain: true)?,?\s*\}",fr,re.S):
     rows=[]
     for tok in re.findall(r"'[^']*'(?:\s*\+\s*'[^']*')?|B\d(?:\s*\+\s*'[^']*')?",m.group(2)):
         parts=[p.strip() for p in tok.split('+')]
