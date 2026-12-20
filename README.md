@@ -46,4 +46,12 @@ claude plugin uninstall clawd-friends@will-mods  # gone
 
 ## Releasing an update
 
-Change the art in `hooks/register.tsx`, then run `./scripts/release.sh "What changed"`. It bumps the version, checks the mod, commits and pushes, and everyone else gets it next time they start Claude Code.
+1. Change the mod, usually the art in `hooks/register.tsx`.
+2. Run:
+
+   ```sh
+   ./scripts/release.sh "What changed"
+   ```
+
+   It bumps the version, checks the mod, commits and pushes. Add `minor` or `major` after the message for a bigger version jump.
+3. Everyone else gets it by itself the next time they start Claude Code.
