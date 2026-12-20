@@ -13,6 +13,9 @@ const PALETTE: Record<string, string> = {
   G: '#3BB273',
   P: '#F28DB2',
   S: '#9AA5B1',
+  A: '#F28C28',
+  I: '#5B5BD6',
+  V: '#A45EE5',
 }
 
 const B0 = '...OOOOOOOOOOOO...'
@@ -38,8 +41,14 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
     ],
   },
   {
-    name: 'Cool Clawd',
-    art: ['..oooooooooooooo..', '..ookkkkookkkkoo..', B2, B3, B4],
+    name: 'Rainbow Clawd',
+    art: [
+      '...AYYGGBBIIVVR...',
+      '...AY.GGBBII.VR...',
+      'AAYYGGBBIIVVRRAAYY',
+      '...YGGBBIIVVRRA...',
+      '....B.I....R.A....',
+    ],
   },
   {
     name: 'Coffee Clawd',
@@ -84,10 +93,8 @@ type Cell = { ink: string; bits: number; special?: string }
 
 const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
   e: { glyph: '─', color: '#1A1A1A', bg: '#D97757' },
-  k: { glyph: '▄', color: '#1A1A1A', bg: '#D97757' },
   z: { glyph: 'z', color: '#9AA5B1' },
   Z: { glyph: 'Z', color: '#9AA5B1' },
-  o: { glyph: ' ', color: '#D97757', bg: '#D97757' },
 }
 
 const draw = (art: string[], plain = false): Span[][] => {

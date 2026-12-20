@@ -1,6 +1,6 @@
 {
   "name": "clawd-friends",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Swaps the banner Clawd for a random cute one; click it to change",
   "types": "./types/index.d.ts"
 }

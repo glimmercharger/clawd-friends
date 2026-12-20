@@ -17,7 +17,7 @@ for m in re.finditer(r"name: '([^']+)',\s*art: \[(.*?)\](?:,\s*plain: true)?,?\s
             px=[r[y][x],r[y][x+1] if x+1<w else '.',r[y+1][x],r[y+1][x+1] if x+1<w else '.']
             sp=next((c for c in 'ekzZo' if c in px),None)
             if sp:
-                g+={'e':'─','k':'▄','z':'z','Z':'Z','o':'█'}[sp]
+                g+={'e':'─','k':'▆','z':'z','Z':'Z','o':'█'}[sp]
                 continue
             cnt={}
             for p in px:
