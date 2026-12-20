@@ -21,8 +21,8 @@ const B2 = '.OOOOOOOOOOOOOOOO.'
 const B3 = '...OOOOOOOOOOOO...'
 const B4 = '....O.O....O.O....'
 
-const FRIENDS: { name: string; art: string[] }[] = [
-  { name: 'Classic Clawd', art: [B0, B1, B2, B3, B4] },
+const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
+  { name: 'Classic Clawd', art: [B0, B1, B2, B3, B4], plain: true },
   { name: 'Santa Clawd', art: ['......RRRRRRWW....', '......RRRRRRRR....', B0, B1, B2, B3, B4] },
   {
     name: 'Cool Clawd',
@@ -32,19 +32,19 @@ const FRIENDS: { name: string; art: string[] }[] = [
     name: 'Coffee Clawd',
     art: [
       '...OOOOOOOOOOOO.S.',
-      '...OO.OOOOOO.OO.S.',
-      '.OOOOOOOOOOOO.WWWW',
-      '...OOOOOOOOOO.WWW.',
+      '...OO.OOOOOO.OO..S',
+      '.OOOOOOOOOOOOOOOWW',
+      '...OOOOOOOOOOOO.WW',
       B4,
     ],
   },
   {
     name: 'Sleepy Clawd',
-    art: ['..............SS..', '...............S..', B0, '...OO..OOOO..OO...', B2, B3, B4],
+    art: ['..............z.Z.', '..................', B0, '...OOeOOOOOOeOO...', B2, B3, B4],
   },
   {
     name: 'Pool Clawd',
-    art: [B0, B1, '.PPPPPWWPPWWPPPPP.', '.PPPPPWWPPWWPPPPP.', 'BBBBBBBBBBBBBBBBBB', '.BB..BB..BB..BB...'],
+    art: [B0, B1, '.PPPPPWWPPWWPPPPP.', '.PPPPPWWPPWWPPPPP.', 'BBBBBBBBBBBBBBBBBB', 'BBBBBBBBBBBBBBBBBB'],
   },
   { name: 'Party Clawd', art: ['........PP........', '......PPPPPP......', B0, B1, B2, B3, B4] },
   { name: 'King Clawd', art: ['...YY.YYYYYY.YY...', '...YYYYYYYYYYYY...', B0, B1, B2, B3, B4] },
@@ -55,16 +55,16 @@ const FRIENDS: { name: string; art: string[] }[] = [
   {
     name: 'Waving Clawd',
     art: [
-      '.O................',
-      '..O...............',
-      '..OOOOOOOOOOOOO...',
-      '...OO.OOOOOO.OO...',
+      'OO................',
+      'OO................',
+      'OO.OOOOOOOOOOOO...',
+      'OOOOO.OOOOOO.OO...',
       '...OOOOOOOOOOOOOO.',
       B3,
       B4,
     ],
   },
-  { name: 'Wizard Clawd', art: ['.......BBBB.....Y.', '....BBBBBBBBBB....', B0, B1, B2, B3, B4] },
+  { name: 'Wizard Clawd', art: ['........BB.....Y..', '.......BBBB.......', '......BBBBBB......', '....BBBBBBBBBB....', B0, B1, B2, B3, B4] },
 ]
 
 const POOF = [
@@ -74,10 +74,16 @@ const POOF = [
 
 const QUADRANT = ' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'
 
-type Span = { text: string; color?: string; inverse?: boolean }
-type Cell = { ink: string; bits: number }
+type Span = { text: string; color?: string; bg?: string; inverse?: boolean }
+type Cell = { ink: string; bits: number; special?: string }
 
-const draw = (art: string[]): Span[][] => {
+const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
+  e: { glyph: '─', color: '#1A1A1A', bg: '#D97757' },
+  z: { glyph: 'z', color: '#9AA5B1' },
+  Z: { glyph: 'Z', color: '#9AA5B1' },
+}
+
+const draw = (art: string[], plain = false): Span[][] => {
   const width = Math.max(...art.map(r => r.length))
   const rows = art.map(r => r.padEnd(width, '.'))
   if (rows.length % 2) rows.push('.'.repeat(width))
@@ -86,6 +92,11 @@ const draw = (art: string[]): Span[][] => {
     const line: Cell[] = []
     for (let x = 0; x < width; x += 2) {
       const px = [rows[y]![x], rows[y]![x + 1], rows[y + 1]![x], rows[y + 1]![x + 1]].map(c => c ?? '.')
+      const special = px.find(c => c in SPECIAL)
+      if (special) {
+        line.push({ ink: special, bits: 15, special })
+        continue
+      }
       const counts = new Map<string, number>()
       for (const c of px) if (c !== '.') counts.set(c, (counts.get(c) ?? 0) + 1)
       let ink = '.'
@@ -106,17 +117,30 @@ const draw = (art: string[]): Span[][] => {
       const below = grid[y + 1]?.[x]
       const holesInside = [0, 1, 2, 3].every(i => {
         if (cell.bits & (1 << i)) return true
-        const row = rows[y * 2 + (i >> 1)]!
+        const ry = y * 2 + (i >> 1)
+        const row = rows[ry]!
         const px = x * 2 + (i & 1)
-        return /[^.]/.test(row.slice(0, px)) && /[^.]/.test(row.slice(px + 1))
+        const column = rows.map(r => r[px] ?? '.').join('')
+        return (
+          /[^.]/.test(row.slice(0, px)) &&
+          /[^.]/.test(row.slice(px + 1)) &&
+          /[^.]/.test(column.slice(0, ry)) &&
+          /[^.]/.test(column.slice(ry + 1))
+        )
       })
       const isFilled =
+        !plain &&
         holesInside && bottom && (top || (below !== undefined && (below.bits & 3) !== 0))
+      if (cell.special) {
+        const sp = SPECIAL[cell.special]!
+        spans.push({ text: sp.glyph, color: sp.color, bg: sp.bg })
+        return
+      }
       const color = cell.bits ? PALETTE[cell.ink] : undefined
       const glyph = QUADRANT[isFilled ? 15 - cell.bits : cell.bits] ?? ' '
       const inverse = isFilled || undefined
       const last = spans[spans.length - 1]
-      if (last && last.color === color && last.inverse === inverse) last.text += glyph
+      if (last && !last.bg && last.color === color && last.inverse === inverse) last.text += glyph
       else spans.push({ text: glyph, color, inverse })
     })
     return spans
@@ -187,10 +211,10 @@ export const register: Register = on => {
       <Box flexDirection="row" gap={1} alignItems="flex-start">
         <Button key="clawd" plain label={friend.name} onPress={() => swap($)}>
           <Box mono flexDirection="column" width={WIDTH} paddingLeft={shift}>
-            {draw(art).map((spans, y) => (
+            {draw(art, !poof && friend.plain).map((spans, y) => (
               <Text key={`r${y}`}>
                 {spans.map((s, i) => (
-                  <Text key={`s${i}`} color={s.color} inverse={s.inverse}>
+                  <Text key={`s${i}`} color={s.color} backgroundColor={s.bg} inverse={s.inverse}>
                     {s.text}
                   </Text>
                 ))}

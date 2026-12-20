@@ -13,12 +13,7 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ```
  ▐▛███▜▌
 ▝▜█████▛▘
-  ▘▘ ▝▝
-```
-
-### Santa Clawd
-
-```
+▖▖▖▖▖▖▝
    ███▀
  ▐▛███▜▌
 ▝▜█████▛▘
@@ -37,16 +32,16 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ### Coffee Clawd
 
 ```
- ▐▛███▜▌▌
-▝▜████▌█▛
+ ▐▛███▜▌▚
+▝▜█████▛█
   ▘▘ ▝▝
 ```
 
 ### Sleepy Clawd
 
 ```
-       ▜
- ▐▛▜█▛▜▌
+       zZ
+ ▐─███─▌
 ▝▜█████▛▘
   ▘▘ ▝▝
 ```
@@ -56,7 +51,7 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ```
  ▐▛███▜▌
 ▐███████▌
-▜▛▜▛▜▛▜▛▀
+█████████
 ```
 
 ### Party Clawd
@@ -89,8 +84,8 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ### Waving Clawd
 
 ```
-▝▖
- ▜▛███▜▌
+█
+█▟▛███▜▌
  ▐█████▛▘
   ▘▘ ▝▝
 ```
@@ -98,7 +93,8 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ### Wizard Clawd
 
 ```
-  ▄▟█▙▄ ▘
+   ▗█▖ ▝
+  ▄███▄
  ▐▛███▜▌
 ▝▜█████▛▘
   ▘▘ ▝▝
