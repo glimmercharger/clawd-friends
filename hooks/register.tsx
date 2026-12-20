@@ -198,7 +198,7 @@ const HELP = [
   '  Clawd beside the prompt: the one next to the prompt, on or off',
 ].join('\n')
 
-const VERSION = '0.2.1'
+const VERSION = '0.2.2'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -325,6 +325,26 @@ export const register: Register = (on, options) => {
     const { shift, poof } = await read($, anim)
     const art = poof ? (POOF[poof - 1] ?? friend.art) : friend.art
 
-    return sprite($.ui.resolve(e), art, shift, !poof && friend.plain)
+    const lines = draw(art, !poof && friend.plain).map(spans =>
+      spans.map(sp => [sp.text, sp.color ?? '', sp.bg ?? '', sp.inverse === true] as const),
+    )
+    const elements = $.ui.resolve(e)
+    if (!('Client' in elements)) return sprite(elements, art, shift, !poof && friend.plain)
+    const { Client } = elements
+    return (
+      <Client
+        key="clawd"
+        module="./prompt-clawd.tsx"
+        props={{ lines, shift, width: WIDTH }}
+        width={WIDTH}
+        height={lines.length}
+      />
+    )
+  })
+
+  on('ui.message', async ($, e, next) => {
+    const data = e.data as { swap?: boolean } | null
+    if (e.module.endsWith('prompt-clawd.tsx') && data?.swap) void swap($)
+    return next(e)
   })
 }
