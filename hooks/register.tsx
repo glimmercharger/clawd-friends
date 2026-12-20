@@ -60,7 +60,7 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
     art: [B0, B1, '.PPPPPWWPPWWPPPPP.', '.PPPPPWWPPWWPPPPP.', 'BBBBBBBBBBBBBBBBBB', 'BBBBBBBBBBBBBBBBBB'],
   },
   { name: 'Party Clawd', art: ['........PP........', '......PPPPPP......', B0, B1, B2, B3, B4] },
-  { name: 'King Clawd', art: ['...YY.YYYYYY.YY...', '...YYYYYYYYYYYY...', B0, B1, B2, B3, B4] },
+  { name: 'King Clawd', art: ['...YYYYYRRYYYYY...', '...YYYYYRRYYYYY...', B0, B1, B2, B3, B4] },
   {
     name: 'Cosy Clawd',
     art: [B0, B1, '.ORRGGRRGGRRGGRRO.', '..RRGGRRGGRRGGRR..', B4],

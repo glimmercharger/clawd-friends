@@ -72,7 +72,7 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ### King Clawd
 
 ```
- ▐▙███▟▌
+ ▐█████▌
  ▐▛███▜▌
 ▝▜█████▛▘
   ▘▘ ▝▝
