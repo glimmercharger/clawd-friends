@@ -22,8 +22,9 @@ This repository is a Claude Code mod (a plugin with a hooks module). It replaces
 4. Tell the person:
    - It shows up when they start a new Claude Code session, or after `/clear`. The banner already on screen won't change.
    - Clicking the Clawd, or typing `/clawd`, swaps it for another one with a wiggle and sparkle animation.
+   - `/clawd help` lists the commands and the settings, which live in `/config` under clawd-friends.
    - `claude plugin disable clawd-friends@will-mods` turns it off; `claude plugin uninstall clawd-friends@will-mods` removes it.
-   - Claude Code warns that a hook "may approve or rewrite every tool call". It says that for any plugin with code it can't inspect. This mod only draws the welcome banner and registers `/clawd`; it doesn't touch tool calls.
+   - Claude Code warns that a hook "may approve or rewrite every tool call". It says that for any plugin with code it can't inspect. This mod only draws the Clawd (in the welcome banner and beside the prompt), registers `/clawd` and, if auto-change is on, runs a timer to swap it. At the start of a session it also reads this repository's `plugin.json` from GitHub to see if a newer version is out. It doesn't touch tool calls.
 
 ## Updating
 

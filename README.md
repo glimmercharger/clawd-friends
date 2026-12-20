@@ -143,6 +143,16 @@ Then start a new Claude Code session (or type `/clear`). The banner printed befo
 
 - A random Clawd shows up in the banner each session.
 - Click the Clawd, or type `/clawd`, to swap it for another one with a little animation. Clicking needs a terminal that passes mouse clicks to Claude Code; `/clawd` always works.
+- `/clawd help` lists the commands and settings.
+- The same Clawd also sits to the right of the prompt, so it's still there once the banner has scrolled away in a long thread. This one shows in Claude Code's fullscreen layout and the desktop app's Code tab, and isn't clickable: `/clawd` swaps both.
+
+## Settings
+
+Type `/config` in Claude Code and look for clawd-friends:
+
+- **Auto-change**: swap the Clawd for another one by itself. Off to start with.
+- **Auto-change every**: how often, from 1 minute to 1 hour (5 minutes to start with).
+- **Clawd beside the prompt**: turn the one next to the prompt on or off.
 
 ## Getting updates
 
