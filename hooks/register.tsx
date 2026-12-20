@@ -13,6 +13,9 @@ const PALETTE: Record<string, string> = {
   G: '#3BB273',
   P: '#F28DB2',
   S: '#9AA5B1',
+  A: '#F28C28',
+  I: '#5B5BD6',
+  V: '#A45EE5',
 }
 
 const B0 = '...OOOOOOOOOOOO...'
@@ -22,7 +25,7 @@ const B3 = '...OOOOOOOOOOOO...'
 const B4 = '....O.O....O.O....'
 
 const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
-  { name: 'Classic Clawd', art: [B0, B1, B2, B3, B4], plain: true },
+  { name: 'Classic Clawd', art: [B0, B1, 'OOOOOOOOOOOOOOOOOO', B3, B4] },
   {
     name: 'Santa Clawd',
     art: [
@@ -38,8 +41,14 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
     ],
   },
   {
-    name: 'Cool Clawd',
-    art: [B0, B0, '..KKKKKKKKKKKKKK..', '...KKKK....KKKK...', B2, B3, B4],
+    name: 'Rainbow Clawd',
+    art: [
+      '...AYYGGBBIIVVR...',
+      '...AY.GGBBII.VR...',
+      'AAYYGGBBIIVVRRAAYY',
+      '...YGGBBIIVVRRA...',
+      '....B.I....R.A....',
+    ],
   },
   {
     name: 'Coffee Clawd',
@@ -60,21 +69,21 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
     art: [B0, B1, '.PPPPPWWPPWWPPPPP.', '.PPPPPWWPPWWPPPPP.', 'BBBBBBBBBBBBBBBBBB', 'BBBBBBBBBBBBBBBBBB'],
   },
   { name: 'Party Clawd', art: ['........PP........', '......PPPPPP......', B0, B1, B2, B3, B4] },
-  { name: 'King Clawd', art: ['...YYYYYRRYYYYY...', '...YYYYYRRYYYYY...', B0, B1, B2, B3, B4] },
+  { name: 'King Clawd', art: ['...YYYYYjjYYYYY...', '...YYYYYjjYYYYY...', B0, B1, B2, B3, B4] },
   {
     name: 'Cosy Clawd',
     art: [B0, B1, '.ORRGGRRGGRRGGRRO.', '..RRGGRRGGRRGGRR..', B4],
   },
   {
-    name: 'Waving Clawd',
+    name: 'Alien Clawd',
     art: [
-      'OO................',
-      'OO................',
-      'OO.OOOOOOOOOOOO...',
-      'OOOOO.OOOOOO.OO...',
-      '...OOOOOOOOOOOOOO.',
-      B3,
-      B4,
+      '.....G......G.....',
+      '.....G......G.....',
+      '...GGGGGGGGGGGG...',
+      '...GG.GGGGGG.GG...',
+      'GGGGGGGGGGGGGGGGGG',
+      '...GGGGGGGGGGGG...',
+      '....G.G....G.G....',
     ],
   },
   { name: 'Wizard Clawd', art: ['........BB.....Y..', '.......BBBB.......', '......BBBBBB......', '....BBBBBBBBBB....', B0, B1, B2, B3, B4] },
@@ -92,6 +101,7 @@ type Cell = { ink: string; bits: number; special?: string }
 
 const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
   e: { glyph: '─', color: '#1A1A1A', bg: '#D97757' },
+  j: { glyph: '■', color: '#D7263D', bg: '#F2C14E' },
   z: { glyph: 'z', color: '#9AA5B1' },
   Z: { glyph: 'Z', color: '#9AA5B1' },
 }
@@ -105,7 +115,7 @@ const draw = (art: string[], plain = false): Span[][] => {
     const line: Cell[] = []
     for (let x = 0; x < width; x += 2) {
       const px = [rows[y]![x], rows[y]![x + 1], rows[y + 1]![x], rows[y + 1]![x + 1]].map(c => c ?? '.')
-      const special = px.find(c => c in SPECIAL)
+      const special = Object.keys(SPECIAL).find(k => px.includes(k))
       if (special) {
         line.push({ ink: special, bits: 15, special })
         continue
@@ -188,6 +198,33 @@ const HELP = [
   '  Clawd beside the prompt: the one next to the prompt, on or off',
 ].join('\n')
 
+const VERSION = '0.2.0'
+const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
+
+const isNewer = (latest: string, current: string) => {
+  const a = latest.split('.').map(Number)
+  const b = current.split('.').map(Number)
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0)
+  }
+  return false
+}
+
+async function checkForUpdate($: EngineInterface) {
+  try {
+    const res = await $.http.fetch(LATEST_URL, { timeoutMs: 8000 })
+    if (!res.ok) return
+    const latest = JSON.parse(res.text).version
+    if (typeof latest !== 'string' || !isNewer(latest, VERSION)) return
+    $.ui.toast(
+      `New Clawds are out (v${latest})! Update with: claude plugin marketplace update will-mods && claude plugin update clawd-friends@will-mods`,
+      { timeoutMs: 15000 },
+    )
+  } catch {
+    return
+  }
+}
+
 let isBusy = false
 
 async function swap($: EngineInterface) {
@@ -241,6 +278,7 @@ export const register: Register = (on, options) => {
       const minutes = MINUTES[String(options.auto_change_every)] ?? 5
       $.clock.every(minutes * 60_000, () => void swap($))
     }
+    void checkForUpdate($)
     return next(e)
   })
 

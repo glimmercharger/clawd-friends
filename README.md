@@ -12,7 +12,7 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 
 ```
  ▐▛███▜▌
-▝▜█████▛▘
+▀▜█████▛▀
   ▘▘ ▝▝
 ```
 
@@ -26,12 +26,11 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
   ▘▘ ▝▝
 ```
 
-### Cool Clawd
+### Rainbow Clawd
 
 ```
- ▐█████▌
- ▜█▛▀▜█▛
-▝▜█████▛▘
+ ▐▛███▜▌
+▀▜█████▛▀
   ▘▘ ▝▝
 ```
 
@@ -86,12 +85,12 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
   ▘▘ ▝▝
 ```
 
-### Waving Clawd
+### Alien Clawd
 
 ```
-█
-█▟▛███▜▌
- ▐█████▛▘
+  ▐   ▌
+ ▐▛███▜▌
+▀▜█████▛▀
   ▘▘ ▝▝
 ```
 
@@ -157,7 +156,7 @@ Type `/config` in Claude Code and look for clawd-friends:
 
 ## Getting updates
 
-When a new version is out:
+From v0.1.15 on, the mod checks GitHub when a session starts and pops up a message when there's a new version. To update:
 
 ```sh
 claude plugin marketplace update will-mods
