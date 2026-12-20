@@ -1,6 +1,33 @@
 {
   "name": "clawd-friends",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "description": "Swaps the banner Clawd for a random cute one; click it to change",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "auto_change": {
+      "type": "boolean",
+      "title": "Auto-change",
+      "description": "Swap the Clawd for another one by itself, on a timer",
+      "default": false
+    },
+    "auto_change_every": {
+      "type": "string",
+      "title": "Auto-change every",
+      "description": "How often the Clawd changes while auto-change is on",
+      "options": [
+        "1 minute",
+        "5 minutes",
+        "15 minutes",
+        "30 minutes",
+        "1 hour"
+      ],
+      "default": "5 minutes"
+    },
+    "beside_prompt": {
+      "type": "boolean",
+      "title": "Clawd beside the prompt",
+      "description": "Also show the Clawd to the right of the prompt",
+      "default": true
+    }
+  }
 }

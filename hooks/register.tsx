@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { ElementTable, EngineInterface, Register } from 'claude-code'
 
 import type { ClawdAnim } from '../types'
 
@@ -134,6 +134,23 @@ const randomOther = (current: number) => {
   return n >= current ? n + 1 : n
 }
 
+const MINUTES: Record<string, number> = {
+  '1 minute': 1,
+  '5 minutes': 5,
+  '15 minutes': 15,
+  '30 minutes': 30,
+  '1 hour': 60,
+}
+
+const HELP = [
+  '/clawd: swap the Clawd for another one (or click the one in the banner)',
+  '/clawd help: show this',
+  '/config, under clawd-friends, has the settings:',
+  '  Auto-change: swap it by itself on a timer, on or off',
+  '  Auto-change every: how often, from 1 minute to 1 hour',
+  '  Clawd beside the prompt: the one next to the prompt, on or off',
+].join('\n')
+
 let isBusy = false
 
 async function swap($: EngineInterface) {
@@ -159,16 +176,39 @@ async function swap($: EngineInterface) {
   }
 }
 
-export const register: Register = on => {
+const sprite = ({ Box, Text }: Pick<ElementTable, 'Box' | 'Text'>, art: string[], shift: number) => (
+  <Box mono flexDirection="column" width={WIDTH} paddingLeft={shift}>
+    {draw(art).map((spans, y) => (
+      <Text key={`r${y}`}>
+        {spans.map((s, i) => (
+          <Text key={`s${i}`} color={s.color} inverse={s.inverse}>
+            {s.text}
+          </Text>
+        ))}
+      </Text>
+    ))}
+  </Box>
+)
+
+export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'clawd', description: 'Swap the banner Clawd for another one' })
+    await $.command.register({
+      name: 'clawd',
+      description: 'Swap the Clawd for another one; /clawd help lists the settings',
+      argumentHint: '[help]',
+    })
     const current = await read($, pick)
     await update($, pick, () => randomOther(current))
     await update($, anim, () => ({ shift: 0, poof: 0 }))
+    if (options.auto_change) {
+      const minutes = MINUTES[String(options.auto_change_every)] ?? 5
+      $.clock.every(minutes * 60_000, () => void swap($))
+    }
     return next(e)
   })
 
-  on('command.run', { command: 'clawd' }, async $ => {
+  on('command.run', { command: 'clawd' }, async ($, e) => {
+    if (e.args.trim().toLowerCase() === 'help') return { text: HELP }
     await swap($)
     const friend = FRIENDS[await read($, pick)] ?? FRIENDS[0]!
     return { text: `${friend.name} says hi!` }
@@ -186,17 +226,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="row" gap={1} alignItems="flex-start">
         <Button key="clawd" plain label={friend.name} onPress={() => swap($)}>
-          <Box mono flexDirection="column" width={WIDTH} paddingLeft={shift}>
-            {draw(art).map((spans, y) => (
-              <Text key={`r${y}`}>
-                {spans.map((s, i) => (
-                  <Text key={`s${i}`} color={s.color} inverse={s.inverse}>
-                    {s.text}
-                  </Text>
-                ))}
-              </Text>
-            ))}
-          </Box>
+          {sprite({ Box, Text }, art, shift)}
         </Button>
         <Box flexDirection="column">
           <Text>
@@ -208,5 +238,15 @@ export const register: Register = on => {
         </Box>
       </Box>
     )
+  })
+
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+    if (options.beside_prompt === false || e.props.maxColumns < WIDTH) return next(e)
+
+    const friend = FRIENDS[(await read($, pick)) % FRIENDS.length] ?? FRIENDS[0]!
+    const { shift, poof } = await read($, anim)
+    const art = poof ? (POOF[poof - 1] ?? friend.art) : friend.art
+
+    return sprite($.ui.resolve(e), art, shift)
   })
 }
