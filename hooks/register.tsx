@@ -39,7 +39,7 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
   },
   {
     name: 'Cool Clawd',
-    art: [B0, B0, '..KKKKKKKKKKKKKK..', '...KKKK....KKKK...', B2, B3, B4],
+    art: ['..oooooooooooooo..', '..ookkkkookkkkoo..', B2, B3, B4],
   },
   {
     name: 'Coffee Clawd',
@@ -67,15 +67,7 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
   },
   {
     name: 'Waving Clawd',
-    art: [
-      'OO................',
-      'OO................',
-      'OO.OOOOOOOOOOOO...',
-      'OOOOO.OOOOOO.OO...',
-      '...OOOOOOOOOOOOOO.',
-      B3,
-      B4,
-    ],
+    art: ['OO.OOOOOOOOOOOO...', 'OOOOO.OOOOOO.OO...', '...OOOOOOOOOOOOOO.', B3, B4],
   },
   { name: 'Wizard Clawd', art: ['........BB.....Y..', '.......BBBB.......', '......BBBBBB......', '....BBBBBBBBBB....', B0, B1, B2, B3, B4] },
 ]
@@ -92,8 +84,10 @@ type Cell = { ink: string; bits: number; special?: string }
 
 const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
   e: { glyph: '─', color: '#1A1A1A', bg: '#D97757' },
+  k: { glyph: '▄', color: '#1A1A1A', bg: '#D97757' },
   z: { glyph: 'z', color: '#9AA5B1' },
   Z: { glyph: 'Z', color: '#9AA5B1' },
+  o: { glyph: ' ', color: '#D97757', bg: '#D97757' },
 }
 
 const draw = (art: string[], plain = false): Span[][] => {
@@ -105,7 +99,7 @@ const draw = (art: string[], plain = false): Span[][] => {
     const line: Cell[] = []
     for (let x = 0; x < width; x += 2) {
       const px = [rows[y]![x], rows[y]![x + 1], rows[y + 1]![x], rows[y + 1]![x + 1]].map(c => c ?? '.')
-      const special = px.find(c => c in SPECIAL)
+      const special = Object.keys(SPECIAL).find(k => px.includes(k))
       if (special) {
         line.push({ ink: special, bits: 15, special })
         continue

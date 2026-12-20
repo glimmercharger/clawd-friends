@@ -29,8 +29,7 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ### Cool Clawd
 
 ```
- ▐█████▌
- ▜█▛▀▜█▛
+ █▄▄█▄▄█
 ▝▜█████▛▘
   ▘▘ ▝▝
 ```
@@ -89,7 +88,6 @@ Here they are as plain text (in the banner they're coloured: orange Clawd, red S
 ### Waving Clawd
 
 ```
-█
 █▟▛███▜▌
  ▐█████▛▘
   ▘▘ ▝▝
