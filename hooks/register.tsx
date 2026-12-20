@@ -175,6 +175,28 @@ const WIDTH = Math.max(...ALL.map(a => Math.ceil(Math.max(...a.map(r => r.length
 
 const pick = atom({ plugin: 'clawd-friends', key: 'pick' } as const, 0)
 const anim = atom({ plugin: 'clawd-friends', key: 'anim' } as const, { shift: 0, poof: 0 } as ClawdAnim)
+const pickPrompt = atom({ plugin: 'clawd-friends', key: 'pickPrompt' } as const, 0)
+const animPrompt = atom({ plugin: 'clawd-friends', key: 'animPrompt' } as const, { shift: 0, poof: 0 } as ClawdAnim)
+
+type Slot = 'banner' | 'prompt'
+
+async function getPick($: EngineInterface, slot: Slot) {
+  return slot === 'banner' ? read($, pick) : read($, pickPrompt)
+}
+
+async function setPick($: EngineInterface, slot: Slot, value: number) {
+  if (slot === 'banner') await update($, pick, () => value)
+  else await update($, pickPrompt, () => value)
+}
+
+async function getAnim($: EngineInterface, slot: Slot) {
+  return slot === 'banner' ? read($, anim) : read($, animPrompt)
+}
+
+async function setAnim($: EngineInterface, slot: Slot, value: ClawdAnim) {
+  if (slot === 'banner') await update($, anim, () => value)
+  else await update($, animPrompt, () => value)
+}
 
 const randomOther = (current: number) => {
   const n = Math.floor(Math.random() * (FRIENDS.length - 1))
@@ -196,10 +218,11 @@ const HELP = [
   '  Auto-change: swap it by itself on a timer, on or off',
   '  Auto-change every: how often, from 1 minute to 1 hour',
   '  Clawd beside the prompt: the one next to the prompt, on or off',
+  '  Keep both Clawds the same: off lets the banner and prompt Clawds change on their own',
   '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.3'
+const VERSION = '0.2.4'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -241,12 +264,14 @@ async function checkForUpdate($: EngineInterface, autoUpdate: boolean) {
   }
 }
 
-let isBusy = false
 let autoChange: Timer | undefined
 
-async function swap($: EngineInterface) {
-  if (isBusy) return
-  isBusy = true
+const busy = new Set<Slot>()
+
+async function swap($: EngineInterface, slots: Slot[]) {
+  const free = slots.filter(slot => !busy.has(slot))
+  if (free.length === 0) return
+  for (const slot of free) busy.add(slot)
   try {
     const frames: ClawdAnim[] = [
       { shift: 1, poof: 0 },
@@ -256,14 +281,15 @@ async function swap($: EngineInterface) {
       { shift: 0, poof: 2 },
     ]
     for (const frame of frames) {
-      await update($, anim, () => frame)
+      for (const slot of free) await setAnim($, slot, frame)
       await $.clock.sleep(110)
     }
-    const current = await read($, pick)
-    await update($, pick, () => randomOther(current))
-    await update($, anim, () => ({ shift: 0, poof: 0 }))
+    for (const slot of free) {
+      await setPick($, slot, randomOther(await getPick($, slot)))
+      await setAnim($, slot, { shift: 0, poof: 0 })
+    }
   } finally {
-    isBusy = false
+    for (const slot of free) busy.delete(slot)
   }
 }
 
@@ -282,6 +308,10 @@ const sprite = ({ Box, Text }: Pick<ElementTable, 'Box' | 'Text'>, art: string[]
 )
 
 export const register: Register = (on, options) => {
+  const isSynced = options.sync_clawds !== false
+  const everywhere: Slot[] = isSynced ? ['banner'] : ['banner', 'prompt']
+  const promptSlot: Slot = isSynced ? 'banner' : 'prompt'
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'clawd',
@@ -291,11 +321,15 @@ export const register: Register = (on, options) => {
     const current = await read($, pick)
     await update($, pick, () => randomOther(current))
     await update($, anim, () => ({ shift: 0, poof: 0 }))
+    if (!isSynced) {
+      await update($, pickPrompt, () => randomOther(current))
+      await update($, animPrompt, () => ({ shift: 0, poof: 0 }))
+    }
     autoChange?.cancel()
     autoChange = undefined
     if (options.auto_change) {
       const minutes = MINUTES[String(options.auto_change_every)] ?? 5
-      autoChange = $.clock.every(minutes * 60_000, () => void swap($))
+      autoChange = $.clock.every(minutes * 60_000, () => void swap($, everywhere))
     }
     void checkForUpdate($, options.auto_update !== false)
     return next(e)
@@ -303,7 +337,7 @@ export const register: Register = (on, options) => {
 
   on('command.run', { command: 'clawd' }, async ($, e) => {
     if (e.args.trim().toLowerCase() === 'help') return { text: HELP }
-    await swap($)
+    await swap($, everywhere)
     const friend = FRIENDS[await read($, pick)] ?? FRIENDS[0]!
     return { text: `${friend.name} says hi!` }
   })
@@ -319,7 +353,7 @@ export const register: Register = (on, options) => {
 
     return (
       <Box flexDirection="row" gap={1} alignItems="flex-start">
-        <Button key="clawd" plain label={friend.name} onPress={() => swap($)}>
+        <Button key="clawd" plain label={friend.name} onPress={() => swap($, ['banner'])}>
           {sprite({ Box, Text }, art, shift, !poof && friend.plain)}
         </Button>
         <Box flexDirection="column">
@@ -337,8 +371,8 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     if (options.beside_prompt === false || e.props.maxColumns < WIDTH) return next(e)
 
-    const friend = FRIENDS[(await read($, pick)) % FRIENDS.length] ?? FRIENDS[0]!
-    const { shift, poof } = await read($, anim)
+    const friend = FRIENDS[(await getPick($, promptSlot)) % FRIENDS.length] ?? FRIENDS[0]!
+    const { shift, poof } = await getAnim($, promptSlot)
     const art = poof ? (POOF[poof - 1] ?? friend.art) : friend.art
 
     const lines = draw(art, !poof && friend.plain).map(spans =>
@@ -360,7 +394,7 @@ export const register: Register = (on, options) => {
 
   on('ui.message', async ($, e, next) => {
     const data = e.data as { swap?: boolean } | null
-    if (e.module.endsWith('prompt-clawd.tsx') && data?.swap) void swap($)
+    if (e.module.endsWith('prompt-clawd.tsx') && data?.swap) void swap($, [promptSlot])
     return next(e)
   })
 }

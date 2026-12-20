@@ -153,6 +153,7 @@ Type `/config` in Claude Code and look for clawd-friends:
 - **Auto-change**: swap the Clawd for another one by itself. Off to start with.
 - **Auto-change every**: how often, from 1 minute to 1 hour (5 minutes to start with).
 - **Clawd beside the prompt**: turn the one next to the prompt on or off.
+- **Keep both Clawds the same**: on to start with, so the banner Clawd and the prompt Clawd match and change together. Turn it off and each one shows its own Clawd and only changes when you click that one (`/clawd` and auto-change still change both).
 - **Auto-update**: update clawd-friends by itself when a new version is out. On to start with.
 
 ## Getting updates
