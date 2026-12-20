@@ -3,7 +3,7 @@ s=open(sys.argv[1]).read()
 consts=dict(re.findall(r"const (B\d) = '([^']+)'",s))
 fr=s[s.index('const FRIENDS'):s.index('const POOF')]
 Q=' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'
-for m in re.finditer(r"name: '([^']+)',\s*art: \[(.*?)\],?\s*\}",fr,re.S):
+for m in re.finditer(r"name: '([^']+)',\s*art: \[(.*?)\](?:,\s*plain: true)?,?\s*\}",fr,re.S):
     rows=[]
     for tok in re.findall(r"'[^']*'(?:\s*\+\s*'[^']*')?|B\d(?:\s*\+\s*'[^']*')?",m.group(2)):
         parts=[p.strip() for p in tok.split('+')]
@@ -15,6 +15,10 @@ for m in re.finditer(r"name: '([^']+)',\s*art: \[(.*?)\],?\s*\}",fr,re.S):
         g=''
         for x in range(0,w,2):
             px=[r[y][x],r[y][x+1] if x+1<w else '.',r[y+1][x],r[y+1][x+1] if x+1<w else '.']
+            sp=next((c for c in px if c in 'ezZ'),None)
+            if sp:
+                g+={'e':'─','z':'z','Z':'Z'}[sp]
+                continue
             cnt={}
             for p in px:
                 if p!='.': cnt[p]=cnt.get(p,0)+1
