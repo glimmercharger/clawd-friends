@@ -16,6 +16,7 @@ const PALETTE: Record<string, string> = {
   A: '#F28C28',
   I: '#5B5BD6',
   V: '#A45EE5',
+  N: '#C8915A',
 }
 
 const B0 = '...OOOOOOOOOOOO...'
@@ -86,7 +87,21 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
       '....G.G....G.G....',
     ],
   },
-  { name: 'Wizard Clawd', art: ['........BB.....Y..', '.......BBBB.......', '......BBBBBB......', '....BBBBBBBBBB....', B0, B1, B2, B3, B4] },
+  {
+    name: 'Wizard Clawd',
+    art: [
+      '........BB......g.',
+      '.......BBBB.......',
+      '......BBBBBB....NN',
+      '....BBBBBBBBBB..NN',
+      '...OOOOOOOOOOOO.NN',
+      '...OO.OOOOOO.OO.NN',
+      '.OOOOOOOOOOOOOOONN',
+      '...OOOOOOOOOOOO.NN',
+      '....O.O....O.O..NN',
+      '................NN',
+    ],
+  },
 ]
 
 const POOF = [
@@ -102,6 +117,7 @@ type Cell = { ink: string; bits: number; special?: string }
 const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
   e: { glyph: '─', color: '#1A1A1A', bg: '#D97757' },
   j: { glyph: '■', color: '#D7263D', bg: '#F2C14E' },
+  g: { glyph: '■', color: '#F2C14E' },
   z: { glyph: 'z', color: '#9AA5B1' },
   Z: { glyph: 'Z', color: '#9AA5B1' },
 }
@@ -222,7 +238,7 @@ const HELP = [
   '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.4'
+const VERSION = '0.2.5'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
