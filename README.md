@@ -43,7 +43,7 @@ Then start a new session. To install from a local copy, `git clone` this repo an
 
 In `/config` under clawd-friends:
 
-- **Auto-change** (off) and **Auto-change every** (5 minutes): swap the Clawd on a timer.
+- **Auto-change** (off) and **Auto-change every** (5 minutes): swap the Clawd on a timer. Pick **Custom** and set **Custom auto-change minutes** for your own time.
 - **Clawd beside the prompt** (on): show one next to the prompt too.
 - **Keep both Clawds the same** (on): turn off to let the banner and prompt Clawds change separately.
 - **Your flag** (None): pick a pride flag (MLM, bisexual, lesbian, demiboy, demigirl, trans, non-binary, pan, ace, aro or genderfluid) to get a Clawd in its colours.

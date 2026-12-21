@@ -334,7 +334,8 @@ const HELP = [
   '/clawd help: show this',
   '/config, under clawd-friends, has the settings:',
   '  Auto-change: swap it by itself on a timer, on or off',
-  '  Auto-change every: how often, from 1 minute to 1 hour',
+  '  Auto-change every: how often, from 1 minute to 1 hour, or Custom',
+  '  Custom auto-change minutes: your own time in minutes, used when Auto-change every is Custom',
   '  Clawd beside the prompt: the one next to the prompt, on or off',
   '  Keep both Clawds the same: off lets the banner and prompt Clawds change on their own',
   '  Your flag: pick a pride flag to get a Clawd in its colours',
@@ -342,7 +343,7 @@ const HELP = [
   '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.9'
+const VERSION = '0.2.10'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -465,7 +466,13 @@ export const register: Register = (on, options) => {
     autoChange?.cancel()
     autoChange = undefined
     if (options.auto_change) {
-      const minutes = MINUTES[String(options.auto_change_every)] ?? 5
+      const custom = Number.parseFloat(String(options.auto_change_custom ?? ''))
+      const minutes =
+        options.auto_change_every === 'Custom'
+          ? Number.isFinite(custom) && custom > 0
+            ? Math.max(custom, 0.1)
+            : 5
+          : (MINUTES[String(options.auto_change_every)] ?? 5)
       autoChange = $.clock.every(minutes * 60_000, () => void swap($, everywhere))
     }
     void checkForUpdate($, options.auto_update !== false)

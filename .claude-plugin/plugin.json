@@ -1,6 +1,6 @@
 {
   "name": "clawd-friends",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Swaps the banner Clawd for a random cute one; click it to change",
   "author": {
     "name": "glimmercharger",
@@ -17,15 +17,22 @@
     "auto_change_every": {
       "type": "string",
       "title": "Auto-change every",
-      "description": "How often the Clawd changes while auto-change is on",
+      "description": "How often the Clawd changes while auto-change is on. Pick Custom to type your own time below",
       "options": [
         "1 minute",
         "5 minutes",
         "15 minutes",
         "30 minutes",
-        "1 hour"
+        "1 hour",
+        "Custom"
       ],
       "default": "5 minutes"
+    },
+    "auto_change_custom": {
+      "type": "string",
+      "title": "Custom auto-change minutes",
+      "description": "Only used when Auto-change every is Custom: how many minutes between changes, like 2 or 45 (decimals work, 0.5 is 30 seconds)",
+      "default": "10"
     },
     "beside_prompt": {
       "type": "boolean",
