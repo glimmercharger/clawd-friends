@@ -193,6 +193,8 @@ const pick = atom({ plugin: 'clawd-friends', key: 'pick' } as const, 0)
 const anim = atom({ plugin: 'clawd-friends', key: 'anim' } as const, { shift: 0, poof: 0 } as ClawdAnim)
 const pickPrompt = atom({ plugin: 'clawd-friends', key: 'pickPrompt' } as const, 0)
 const animPrompt = atom({ plugin: 'clawd-friends', key: 'animPrompt' } as const, { shift: 0, poof: 0 } as ClawdAnim)
+const bag = atom({ plugin: 'clawd-friends', key: 'bag' } as const, [] as number[])
+const bagPrompt = atom({ plugin: 'clawd-friends', key: 'bagPrompt' } as const, [] as number[])
 
 type Slot = 'banner' | 'prompt'
 
@@ -205,6 +207,34 @@ async function setPick($: EngineInterface, slot: Slot, value: number) {
   else await update($, pickPrompt, () => value)
 }
 
+async function getBag($: EngineInterface, slot: Slot) {
+  return slot === 'banner' ? read($, bag) : read($, bagPrompt)
+}
+
+async function setBag($: EngineInterface, slot: Slot, value: number[]) {
+  if (slot === 'banner') await update($, bag, () => value)
+  else await update($, bagPrompt, () => value)
+}
+
+const shuffled = (items: number[]) => {
+  const out = [...items]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const swapWith = out[j]!
+    out[j] = out[i]!
+    out[i] = swapWith
+  }
+  return out
+}
+
+async function nextPick($: EngineInterface, slot: Slot, current: number) {
+  let left = (await getBag($, slot)).filter(n => n !== current && n < FRIENDS.length)
+  if (left.length === 0) left = shuffled(FRIENDS.map((_, i) => i).filter(n => n !== current))
+  const [next, ...rest] = left
+  await setBag($, slot, rest)
+  return next ?? 0
+}
+
 async function getAnim($: EngineInterface, slot: Slot) {
   return slot === 'banner' ? read($, anim) : read($, animPrompt)
 }
@@ -214,10 +244,6 @@ async function setAnim($: EngineInterface, slot: Slot, value: ClawdAnim) {
   else await update($, animPrompt, () => value)
 }
 
-const randomOther = (current: number) => {
-  const n = Math.floor(Math.random() * (FRIENDS.length - 1))
-  return n >= current ? n + 1 : n
-}
 
 const MINUTES: Record<string, number> = {
   '1 minute': 1,
@@ -238,7 +264,7 @@ const HELP = [
   '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.5'
+const VERSION = '0.2.6'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -301,7 +327,7 @@ async function swap($: EngineInterface, slots: Slot[]) {
       await $.clock.sleep(110)
     }
     for (const slot of free) {
-      await setPick($, slot, randomOther(await getPick($, slot)))
+      await setPick($, slot, await nextPick($, slot, await getPick($, slot)))
       await setAnim($, slot, { shift: 0, poof: 0 })
     }
   } finally {
@@ -335,10 +361,12 @@ export const register: Register = (on, options) => {
       argumentHint: '[help]',
     })
     const current = await read($, pick)
-    await update($, pick, () => randomOther(current))
+    const first = await nextPick($, 'banner', current)
+    await update($, pick, () => first)
     await update($, anim, () => ({ shift: 0, poof: 0 }))
     if (!isSynced) {
-      await update($, pickPrompt, () => randomOther(current))
+      const firstPrompt = await nextPick($, 'prompt', first)
+      await update($, pickPrompt, () => firstPrompt)
       await update($, animPrompt, () => ({ shift: 0, poof: 0 }))
     }
     autoChange?.cancel()
