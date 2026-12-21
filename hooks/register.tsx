@@ -25,7 +25,48 @@ const B2 = '.OOOOOOOOOOOOOOOO.'
 const B3 = '...OOOOOOOOOOOO...'
 const B4 = '....O.O....O.O....'
 
-const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
+type Friend = { name: string; art: string[]; plain?: boolean; colors?: Record<string, string>; pride?: boolean }
+
+const FLAG_SHAPE = [
+  '...OOOOOOOOOOOO...',
+  '...OO.OOOOOO.OO...',
+  'OOOOOOOOOOOOOOOOOO',
+  '...OOOOOOOOOOOO...',
+  '....O.O....O.O....',
+]
+
+const flag = (name: string, stripes: string[]): Friend => {
+  const colors: Record<string, string> = {}
+  stripes.forEach((color, i) => {
+    colors[String(i + 1)] = color
+  })
+  const art = FLAG_SHAPE.map((row, r) =>
+    [...row]
+      .map((c, x) =>
+        c === '.' ? '.' : String(Math.floor(((Math.floor(x / 2) + Math.floor(r / 2)) * stripes.length) / 11) + 1),
+      )
+      .join(''),
+  )
+  return { name, art, colors, pride: true }
+}
+
+const DARK = '#444444'
+
+const PRIDE: Friend[] = [
+  flag('MLM Clawd', ['#078D70', '#98E8C1', '#FFFFFF', '#7BADE2', '#3D1A78']),
+  flag('Bi Clawd', ['#D60270', '#D60270', '#9B4F96', '#0038A8', '#0038A8']),
+  flag('Lesbian Clawd', ['#D52D00', '#EF7627', '#FF9A56', '#FFFFFF', '#D162A4', '#B55690', '#A30262']),
+  flag('Demiboy Clawd', ['#7F7F7F', '#C4C4C4', '#9AD9EB', '#FFFFFF', '#9AD9EB', '#C4C4C4', '#7F7F7F']),
+  flag('Demigirl Clawd', ['#7F7F7F', '#C4C4C4', '#FFAEC9', '#FFFFFF', '#FFAEC9', '#C4C4C4', '#7F7F7F']),
+  flag('Trans Clawd', ['#5BCEFA', '#F5A9B8', '#FFFFFF', '#F5A9B8', '#5BCEFA']),
+  flag('Non-binary Clawd', ['#FCF434', '#FFFFFF', '#9C59D1', DARK]),
+  flag('Pan Clawd', ['#FF218C', '#FFD800', '#21B1FF']),
+  flag('Ace Clawd', [DARK, '#A3A3A3', '#FFFFFF', '#800080']),
+  flag('Aro Clawd', ['#3DA542', '#A7D379', '#FFFFFF', '#A9A9A9', DARK]),
+  flag('Genderfluid Clawd', ['#FF76A4', '#FFFFFF', '#C011D7', DARK, '#2F3CBE']),
+]
+
+const FRIENDS: Friend[] = [
   { name: 'Classic Clawd', art: [B0, B1, 'OOOOOOOOOOOOOOOOOO', B3, B4] },
   {
     name: 'Santa Clawd',
@@ -102,6 +143,7 @@ const FRIENDS: { name: string; art: string[]; plain?: boolean }[] = [
       '................NN',
     ],
   },
+  ...PRIDE,
 ]
 
 const POOF = [
@@ -122,7 +164,7 @@ const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
   Z: { glyph: 'Z', color: '#9AA5B1' },
 }
 
-const draw = (art: string[], plain = false): Span[][] => {
+const draw = (art: string[], plain = false, colors?: Record<string, string>): Span[][] => {
   const width = Math.max(...art.map(r => r.length))
   const rows = art.map(r => r.padEnd(width, '.'))
   if (rows.length % 2) rows.push('.'.repeat(width))
@@ -175,7 +217,7 @@ const draw = (art: string[], plain = false): Span[][] => {
         spans.push({ text: sp.glyph, color: sp.color, bg: sp.bg })
         return
       }
-      const color = cell.bits ? PALETTE[cell.ink] : undefined
+      const color = cell.bits ? (colors?.[cell.ink] ?? PALETTE[cell.ink]) : undefined
       const glyph = QUADRANT[isFilled ? 15 - cell.bits : cell.bits] ?? ' '
       const inverse = isFilled || undefined
       const last = spans[spans.length - 1]
@@ -251,12 +293,13 @@ const shuffled = (items: number[], seed: number) => {
 }
 
 async function nextPick($: EngineInterface, slot: Slot, current: number) {
-  let left = (await getBag($, slot)).filter(n => n !== current && n < FRIENDS.length)
+  if (allowed.length === 1) return allowed[0]!
+  let left = (await getBag($, slot)).filter(n => n !== current && allowed.includes(n))
   if (left.length === 0) {
     const seed = Math.floor((await $.clock.now()) * 1000 + Math.random() * 1e9)
     const seen = await getRecent($, slot)
     const order = shuffled(
-      FRIENDS.map((_, i) => i).filter(n => n !== current),
+      allowed.filter(n => n !== current),
       seed,
     )
     left = [...order.filter(n => !seen.includes(n)), ...order.filter(n => seen.includes(n))]
@@ -294,10 +337,12 @@ const HELP = [
   '  Auto-change every: how often, from 1 minute to 1 hour',
   '  Clawd beside the prompt: the one next to the prompt, on or off',
   '  Keep both Clawds the same: off lets the banner and prompt Clawds change on their own',
+  '  Your flag: pick a pride flag to get a Clawd in its colours',
+  '  Mix in the other Clawds: with a flag picked, also go through the other Clawds',
   '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.8'
+const VERSION = '0.2.9'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -341,9 +386,15 @@ async function checkForUpdate($: EngineInterface, autoUpdate: boolean) {
 
 let autoChange: Timer | undefined
 
+let allowed: number[] = FRIENDS.map((_, i) => i)
+
 const busy = new Set<Slot>()
 
 async function swap($: EngineInterface, slots: Slot[]) {
+  if (allowed.length === 1) {
+    for (const slot of slots) await setPick($, slot, allowed[0]!)
+    return
+  }
   const free = slots.filter(slot => !busy.has(slot))
   if (free.length === 0) return
   for (const slot of free) busy.add(slot)
@@ -368,9 +419,15 @@ async function swap($: EngineInterface, slots: Slot[]) {
   }
 }
 
-const sprite = ({ Box, Text }: Pick<ElementTable, 'Box' | 'Text'>, art: string[], shift: number, plain = false) => (
+const sprite = (
+  { Box, Text }: Pick<ElementTable, 'Box' | 'Text'>,
+  art: string[],
+  shift: number,
+  plain = false,
+  colors?: Record<string, string>,
+) => (
   <Box mono flexDirection="column" width={WIDTH} paddingLeft={shift}>
-    {draw(art, plain).map((spans, y) => (
+    {draw(art, plain, colors).map((spans, y) => (
       <Text key={`r${y}`}>
         {spans.map((s, i) => (
           <Text key={`s${i}`} color={s.color} backgroundColor={s.bg} inverse={s.inverse}>
@@ -384,6 +441,9 @@ const sprite = ({ Box, Text }: Pick<ElementTable, 'Box' | 'Text'>, art: string[]
 
 export const register: Register = (on, options) => {
   const isSynced = options.sync_clawds !== false
+  const everyday = FRIENDS.map((_, i) => i).filter(i => !FRIENDS[i]!.pride)
+  const yourFlag = FRIENDS.findIndex(f => f.pride && f.name === `${String(options.your_flag)} Clawd`)
+  allowed = yourFlag < 0 ? everyday : options.mix_flag === true ? [...everyday, yourFlag] : [yourFlag]
   const everywhere: Slot[] = isSynced ? ['banner'] : ['banner', 'prompt']
   const promptSlot: Slot = isSynced ? 'banner' : 'prompt'
 
@@ -431,7 +491,7 @@ export const register: Register = (on, options) => {
     return (
       <Box flexDirection="row" gap={1} alignItems="flex-start">
         <Button key="clawd" plain label={friend.name} onPress={() => swap($, ['banner'])}>
-          {sprite({ Box, Text }, art, shift, !poof && friend.plain)}
+          {sprite({ Box, Text }, art, shift, !poof && friend.plain, poof ? undefined : friend.colors)}
         </Button>
         <Box flexDirection="column">
           <Text>
@@ -452,11 +512,12 @@ export const register: Register = (on, options) => {
     const { shift, poof } = await getAnim($, promptSlot)
     const art = poof ? (POOF[poof - 1] ?? friend.art) : friend.art
 
-    const lines = draw(art, !poof && friend.plain).map(spans =>
+    const lines = draw(art, !poof && friend.plain, poof ? undefined : friend.colors).map(spans =>
       spans.map(sp => [sp.text, sp.color ?? '', sp.bg ?? '', sp.inverse === true] as const),
     )
     const elements = $.ui.resolve(e)
-    if (!('Client' in elements)) return sprite(elements, art, shift, !poof && friend.plain)
+    if (!('Client' in elements))
+      return sprite(elements, art, shift, !poof && friend.plain, poof ? undefined : friend.colors)
     const { Client } = elements
     return (
       <Client

@@ -1,6 +1,6 @@
 {
   "name": "clawd-friends",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Swaps the banner Clawd for a random cute one; click it to change",
   "author": {
     "name": "glimmercharger",
@@ -38,6 +38,32 @@
       "title": "Keep both Clawds the same",
       "description": "The banner Clawd and the one beside the prompt show the same Clawd and change together. Turn off to let each change on its own when you click it",
       "default": true
+    },
+    "your_flag": {
+      "type": "string",
+      "title": "Your flag",
+      "description": "Pick a pride flag to get a Clawd in its colours. None leaves the flag Clawds out",
+      "options": [
+        "None",
+        "MLM",
+        "Bi",
+        "Lesbian",
+        "Demiboy",
+        "Demigirl",
+        "Trans",
+        "Non-binary",
+        "Pan",
+        "Ace",
+        "Aro",
+        "Genderfluid"
+      ],
+      "default": "None"
+    },
+    "mix_flag": {
+      "type": "boolean",
+      "title": "Mix in the other Clawds",
+      "description": "Only used when Your flag is set. Off: you always get your flag Clawd. On: clicking goes through all the other Clawds and your flag (no other flags)",
+      "default": false
     },
     "auto_update": {
       "type": "boolean",

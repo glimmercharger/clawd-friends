@@ -42,11 +42,20 @@ def load():
         for tok in re.findall(r"'[^']*'(?:\s*\+\s*'[^']*')?|B\d(?:\s*\+\s*'[^']*')?", m.group(2)):
             parts = [p.strip() for p in tok.split('+')]
             rows.append(''.join(consts[p] if p in consts else p.strip("'") for p in parts))
-        friends.append((m.group(1), rows, bool(m.group(3))))
+        friends.append((m.group(1), rows, bool(m.group(3)), None))
+    shape = re.findall(r"'([^']*)'", s[s.index('const FLAG_SHAPE'):s.index('const flag =')])
+    dark = re.search(r"const DARK = '([^']+)'", s).group(1)
+    for name, body in re.findall(r"flag\('([^']+)', \[([^\]]*)\]\)", s):
+        stripes = [dark if t.strip() == 'DARK' else t.strip().strip("'") for t in body.split(',')]
+        colors = {str(i + 1): c for i, c in enumerate(stripes)}
+        art = [''.join('.' if c == '.' else str(((x // 2 + r // 2) * len(stripes)) // 11 + 1) for x, c in enumerate(row))
+               for r, row in enumerate(shape)]
+        friends.append((name, art, False, colors))
     return palette, special, friends
 
 
-def draw(art, palette, special, plain):
+def draw(art, palette, special, plain, colors=None):
+    palette = {**palette, **(colors or {})}
     width = max(len(r) for r in art)
     rows = [r.ljust(width, '.') for r in art]
     if len(rows) % 2:
@@ -110,11 +119,13 @@ def draw(art, palette, special, plain):
 
 def main():
     palette, special, friends = load()
+    if '--pride' in sys.argv:
+        friends = [f for f in friends if f[3]]
     per_row = 4
     cell = 14
     for start in range(0, len(friends), per_row):
         group = friends[start:start + per_row]
-        drawn = [draw(art, palette, special, plain) for _, art, plain in group]
+        drawn = [draw(art, palette, special, plain, colors) for _, art, plain, colors in group]
         height = max(len(d) for d in drawn)
         for d in drawn:
             while len(d) < height:
@@ -122,7 +133,7 @@ def main():
         visible = lambda t: len(re.sub(r'\x1b\[[0-9;]*m', '', t))
         for i in range(height):
             print('  ' + ''.join(d[i] + ' ' * (cell - visible(d[i])) for d in drawn))
-        print('  ' + ''.join(name.replace(' Clawd', '').ljust(cell) for name, _, _ in group))
+        print('  ' + ''.join(name.replace(' Clawd', '').ljust(cell) for name, _, _, _ in group))
         print()
 
 
