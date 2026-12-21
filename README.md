@@ -1,6 +1,6 @@
 # clawd-friends
 
-A Claude Code mod that swaps the Clawd in the welcome banner for a random cute one each session. Click it (or type `/clawd`) and it wiggles, sparkles and turns into another one.
+A Claude Code mod that swaps the Clawd in the welcome banner for a random cute one each session, and puts one beside the prompt too so it stays in view. Click either Clawd (or type `/clawd`) and it wiggles, sparkles and turns into another one.
 
 ![All the Clawds in colour](assets/clawds.png)
 
