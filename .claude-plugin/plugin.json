@@ -1,6 +1,6 @@
 {
   "name": "clawd-friends",
-  "version": "0.2.6",
+  "version": "0.2.8",
   "description": "Swaps the banner Clawd for a random cute one; click it to change",
   "author": {
     "name": "glimmercharger",

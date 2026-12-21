@@ -195,6 +195,8 @@ const pickPrompt = atom({ plugin: 'clawd-friends', key: 'pickPrompt' } as const,
 const animPrompt = atom({ plugin: 'clawd-friends', key: 'animPrompt' } as const, { shift: 0, poof: 0 } as ClawdAnim)
 const bag = atom({ plugin: 'clawd-friends', key: 'bag' } as const, [] as number[])
 const bagPrompt = atom({ plugin: 'clawd-friends', key: 'bagPrompt' } as const, [] as number[])
+const recent = atom({ plugin: 'clawd-friends', key: 'recent' } as const, [] as number[])
+const recentPrompt = atom({ plugin: 'clawd-friends', key: 'recentPrompt' } as const, [] as number[])
 
 type Slot = 'banner' | 'prompt'
 
@@ -216,10 +218,31 @@ async function setBag($: EngineInterface, slot: Slot, value: number[]) {
   else await update($, bagPrompt, () => value)
 }
 
-const shuffled = (items: number[]) => {
+async function getRecent($: EngineInterface, slot: Slot) {
+  return slot === 'banner' ? read($, recent) : read($, recentPrompt)
+}
+
+async function setRecent($: EngineInterface, slot: Slot, value: number[]) {
+  if (slot === 'banner') await update($, recent, () => value)
+  else await update($, recentPrompt, () => value)
+}
+
+const randomFrom = (seed: number) => {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const shuffled = (items: number[], seed: number) => {
+  const random = randomFrom(seed)
   const out = [...items]
   for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
+    const j = Math.floor(random() * (i + 1))
     const swapWith = out[j]!
     out[j] = out[i]!
     out[i] = swapWith
@@ -229,10 +252,20 @@ const shuffled = (items: number[]) => {
 
 async function nextPick($: EngineInterface, slot: Slot, current: number) {
   let left = (await getBag($, slot)).filter(n => n !== current && n < FRIENDS.length)
-  if (left.length === 0) left = shuffled(FRIENDS.map((_, i) => i).filter(n => n !== current))
+  if (left.length === 0) {
+    const seed = Math.floor((await $.clock.now()) * 1000 + Math.random() * 1e9)
+    const seen = await getRecent($, slot)
+    const order = shuffled(
+      FRIENDS.map((_, i) => i).filter(n => n !== current),
+      seed,
+    )
+    left = [...order.filter(n => !seen.includes(n)), ...order.filter(n => seen.includes(n))]
+  }
   const [next, ...rest] = left
   await setBag($, slot, rest)
-  return next ?? 0
+  const chosen = next ?? 0
+  await setRecent($, slot, [chosen, ...(await getRecent($, slot)).filter(n => n !== chosen)].slice(0, 5))
+  return chosen
 }
 
 async function getAnim($: EngineInterface, slot: Slot) {
@@ -264,7 +297,7 @@ const HELP = [
   '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.6'
+const VERSION = '0.2.8'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
