@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { ElementTable, EngineInterface, Register, Timer } from 'claude-code'
 
-import type { ClawdAnim } from '../types'
+import type { ClawdAnim, ClawdPart, ClawdRun } from '../types'
 
 const PALETTE: Record<string, string> = {
   O: '#D97757',
@@ -156,10 +156,10 @@ const QUADRANT = ' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'
 type Span = { text: string; color?: string; bg?: string; inverse?: boolean }
 type Cell = { ink: string; bits: number; special?: string }
 
-const SPECIAL: Record<string, { glyph: string; color: string; bg?: string }> = {
-  e: { glyph: '─', color: '#1A1A1A', bg: '#D97757' },
-  j: { glyph: '■', color: '#D7263D', bg: '#F2C14E' },
-  g: { glyph: '■', color: '#F2C14E' },
+const SPECIAL: Record<string, { glyph: string; color: string; bg?: string; mark?: number }> = {
+  e: { glyph: '─', color: '#1A1A1A', bg: '#D97757', mark: 0.15 },
+  j: { glyph: '■', color: '#D7263D', bg: '#F2C14E', mark: 0.25 },
+  g: { glyph: '■', color: '#F2C14E', mark: 0.25 },
   z: { glyph: 'z', color: '#9AA5B1' },
   Z: { glyph: 'Z', color: '#9AA5B1' },
 }
@@ -226,6 +226,53 @@ const draw = (art: string[], plain = false, colors?: Record<string, string>): Sp
     })
     return spans
   })
+}
+
+// The desktop app is not a terminal: its font may lack the block characters
+// `draw` uses, and it has no terminal background for `inverse` to swap with.
+// So there the Clawd is drawn as filled boxes, one for each run of pixels.
+// A special with a `mark` is a small bar on its pixel, towards the middle of
+// its cell (where the terminal draws its glyph); one without is a letter.
+const solid = (art: string[], colors?: Record<string, string>): ClawdPart[][] => {
+  const longest = Math.max(...art.map(r => r.length))
+  const width = longest + (longest % 2)
+  const rows = art.map(r => r.padEnd(width, '.'))
+  if (rows.length % 2) rows.push('.'.repeat(width))
+  const add = (runs: ClawdRun[], c: string, isBottom: boolean) => {
+    const sp = SPECIAL[c]
+    const run: ClawdRun = sp?.mark
+      ? { pixels: 1, color: sp.bg ?? '', mark: sp.color, markRows: sp.mark, isMarkLow: !isBottom }
+      : { pixels: 1, color: c === '.' ? '' : (colors?.[c] ?? PALETTE[c] ?? '') }
+    const last = runs[runs.length - 1]
+    if (last && last.color === run.color && last.mark === run.mark && last.isMarkLow === run.isMarkLow)
+      last.pixels += 1
+    else runs.push(run)
+  }
+  const lines: ClawdPart[][] = []
+  for (let y = 0; y < rows.length; y += 2) {
+    const parts: ClawdPart[] = []
+    let open: { cells: number; top: ClawdRun[]; bottom: ClawdRun[] } | undefined
+    for (let x = 0; x < width; x += 2) {
+      const px = [rows[y]![x]!, rows[y]![x + 1]!, rows[y + 1]![x]!, rows[y + 1]![x + 1]!]
+      const letter = px.map(c => SPECIAL[c]).find(sp => sp && !sp.mark)
+      if (letter) {
+        parts.push({ glyph: letter.glyph, color: letter.color })
+        open = undefined
+        continue
+      }
+      if (!open) {
+        open = { cells: 0, top: [], bottom: [] }
+        parts.push(open)
+      }
+      open.cells += 1
+      add(open.top, px[0]!, false)
+      add(open.top, px[1]!, false)
+      add(open.bottom, px[2]!, true)
+      add(open.bottom, px[3]!, true)
+    }
+    lines.push(parts)
+  }
+  return lines
 }
 
 const ALL = [...FRIENDS.map(f => f.art), ...POOF]
@@ -330,7 +377,7 @@ const MINUTES: Record<string, number> = {
 }
 
 const HELP = [
-  '/clawd: swap the Clawd for another one (or click the one in the banner)',
+  '/clawd: swap the Clawd for another one (or click it, in the banner or beside the prompt)',
   '/clawd help: show this',
   '/config, under clawd-friends, has the settings:',
   '  Auto-change: swap it by itself on a timer, on or off',
@@ -343,7 +390,7 @@ const HELP = [
   '  Auto-update: update clawd-friends by itself when a new version is out, on or off',
 ].join('\n')
 
-const VERSION = '0.2.10'
+const VERSION = '0.2.11'
 const LATEST_URL = 'https://raw.githubusercontent.com/glimmercharger/clawd-friends/main/.claude-plugin/plugin.json'
 
 const isNewer = (latest: string, current: string) => {
@@ -482,7 +529,9 @@ export const register: Register = (on, options) => {
   on('command.run', { command: 'clawd' }, async ($, e) => {
     if (e.args.trim().toLowerCase() === 'help') return { text: HELP }
     await swap($, everywhere)
-    const friend = FRIENDS[await read($, pick)] ?? FRIENDS[0]!
+    const surfaces: readonly string[] = await $.session.surfaces().catch(() => [])
+    const shown: Slot = surfaces.length > 0 && !surfaces.includes('terminal') ? promptSlot : 'banner'
+    const friend = FRIENDS[await getPick($, shown)] ?? FRIENDS[0]!
     return { text: `${friend.name} says hi!` }
   })
 
@@ -519,13 +568,26 @@ export const register: Register = (on, options) => {
     const { shift, poof } = await getAnim($, promptSlot)
     const art = poof ? (POOF[poof - 1] ?? friend.art) : friend.art
 
-    const lines = draw(art, !poof && friend.plain, poof ? undefined : friend.colors).map(spans =>
+    const plain = !poof && friend.plain
+    const colors = poof ? undefined : friend.colors
+    const elements = $.ui.resolve(e)
+    if (!('Client' in elements)) return sprite(elements, art, shift, plain, colors)
+    const { Client } = elements
+    if (e.surface !== 'terminal') {
+      const parts = solid(art, colors)
+      return (
+        <Client
+          key="clawd"
+          module="./prompt-clawd.tsx"
+          props={{ solid: parts, shift, width: WIDTH }}
+          width={WIDTH}
+          height={parts.length}
+        />
+      )
+    }
+    const lines = draw(art, plain, colors).map(spans =>
       spans.map(sp => [sp.text, sp.color ?? '', sp.bg ?? '', sp.inverse === true] as const),
     )
-    const elements = $.ui.resolve(e)
-    if (!('Client' in elements))
-      return sprite(elements, art, shift, !poof && friend.plain, poof ? undefined : friend.colors)
-    const { Client } = elements
     return (
       <Client
         key="clawd"

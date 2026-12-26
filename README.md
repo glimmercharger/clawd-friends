@@ -37,6 +37,7 @@ Then start a new session. To install from a local copy, `git clone` this repo an
 
 - Click the Clawd in the banner, or the one beside the prompt, or type `/clawd` to swap it.
 - `/clawd help` lists the commands and settings.
+- It works in the terminal and in the desktop app's Code tab. The desktop app has no welcome banner, so there you get the Clawd beside the message box (when the window is wide enough to have room next to it).
 - It updates itself when a new version is out.
 
 ## Settings
@@ -59,7 +60,7 @@ claude plugin uninstall clawd-friends@will-mods  # gone
 
 ## Releasing an update
 
-1. Change the mod, usually the art in `hooks/register.tsx`.
+1. Change the mod, usually the art in `hooks/register.tsx`. `claude plugin test .` checks every Clawd still draws in the terminal and the desktop app.
 2. Run:
 
    ```sh
